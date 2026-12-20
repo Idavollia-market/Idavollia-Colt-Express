@@ -1,0 +1,40 @@
+schema_version: "1.2"
+plugin_id: "colt_express"
+name: "柯尔特快车"
+version: "0.2.4"
+engine_api_version: "^2.0"
+author: "AI Tabletop Engine contributors"
+license: "MIT"
+description: "2 至 7 人西部列车大劫案！还原原版与《车马飞渡》《警匪风云》双扩展：五轮明暗谋划、火车与驿马车穿梭枪战、警长追捕与囚车越狱。"
+tags: ["策略", "编程", "西部", "双扩展"]
+category: "card_board"
+kind: "wasm"
+wasm_entry: "plugin.wasm"
+sandbox_limits:
+  max_memory_mb: 16
+  max_fuel_per_call: 10000000
+players:
+  min: 2
+  max: 7
+modes:
+  supports_local_solo: true
+  supports_remote_multiplayer: true
+  supports_all_ai_sim: true
+  requires_ai_gm: false
+capabilities:
+  floor_modes: ["sequential"]
+  channels: ["turn", "public"]
+  chat_policy:
+    free_channels: [public]
+    action_speech: [play_card, draw_cards, resolve_move, resolve_rob]
+    max_length: 500
+    ai_replies: true
+  guest_install_required: true
+permissions:
+  network_access: false
+  filesystem_scope: "plugin_assets_ro"
+ui:
+  sandbox_bundle:
+    entry: ui_bundle/index.html
+integrity:
+  content_sha256: null

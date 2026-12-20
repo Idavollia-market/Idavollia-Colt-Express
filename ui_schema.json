@@ -1,0 +1,258 @@
+{
+  "schema_version": "1.2",
+  "phase_labels": {
+    "schemin": "谋划阶段",
+    "stealin": "劫掠阶段",
+    "over": "终局结算"
+  },
+  "rules_guide": {
+    "title": "怎么玩《柯尔特快车》（含双扩展）",
+    "sections": [
+      {
+        "heading": "游戏模式与扩展",
+        "paragraphs": [
+          "房主在建房时选择四档模式：基础版（经典原版）、车马飞渡（加入驿马车、霰弹枪守卫、骏马骑乘、人质与威士忌）、警匪风云（由一名玩家扮演双枪警长，加入囚车、通缉令与奇思妙想牌）、或完整二扩（同时启用两套扩展）。",
+          "整局共 5 轮，第 5 轮固定为终点站牌。每轮分为「谋划阶段（Schemin'）」与「劫掠阶段（Stealin'）」：先按顺位把行动牌叠入公共行动牌堆，再从栈底到栈顶按原顺序逐张结算。"
+        ]
+      },
+      {
+        "heading": "谋划阶段（Schemin'）",
+        "paragraphs": [
+          "每轮开始时将手牌与弃牌堆洗入牌库，抓满 6 张（酒徒医生抓 7 张）。每轮按当前回合牌的槽位依次行动：普通格明牌打出；隧道格背面暗置打出；加速格连续打两张牌；折返格逆时针出牌。",
+          "轮到你时，可打出一张可用的行动牌，或选择「弃权摸 3 张牌」（跳过出牌并从牌库补 3 张）。中弹卡会堵塞手牌且无法打出。拥有威士忌时可随时喝掉（普通酒瓶立即补 2 张手牌，陈年酒瓶触发额外连动）。"
+        ]
+      },
+      {
+        "heading": "劫掠阶段与核心行动",
+        "paragraphs": [
+          "移动：在车厢内可移至相邻 1 节车厢；在车顶可奔跑 1 至 3 节车厢。上下层：在同车厢的车内与车顶间切换。",
+          "劫掠：拾取所在位置的一件战利品（钱袋面额 $250–$500 背面保密至终局，宝石 $500，保险箱 $1000，邮袋 $250/$500，威士忌或驿马车人质）。",
+          "射击：车厢内射相邻车厢内目标；车顶可沿任意方向射视野内首个车顶目标。命中后向对方弃牌堆塞入 1 张中弹卡。",
+          "拳击：攻击同车厢同层的一名匪徒，使其掉落一件战利品并将其击退至相邻车厢。",
+          "移动警长（基础/车马模式）：将 NPC 警长移至相邻车厢内。任何匪徒与 NPC 警长同车厢内时，立即吃 1 张中立子弹并被逼上车顶。"
+        ]
+      },
+      {
+        "heading": "双扩展特色机制",
+        "paragraphs": [
+          "车马飞渡：驿马车与列车并行（初始并排车头，随骑乘或事件向车尾移动），车厢内藏有第二个 $1000 保险箱与高额人质牌（伴随持续效果），车顶由霰弹枪守卫把守（需先用拳击击退守卫才能进入驿马车厢）。骑乘牌可跃马往返列车与驿马车，或在车内疾驰 1–3 节。",
+          "警匪风云：一名玩家扮演山姆·福特警长，拥有专属双枪射击、双格奔跑、逮捕入囚车等行动牌，以及 5 项个人目标；警长达成至少 4 项目标即直接获胜！匪徒新增「奇思妙想」牌，可复制任意基础行动或越狱解救囚车同伴。"
+        ]
+      },
+      {
+        "heading": "角色专属技能与胜负",
+        "paragraphs": [
+          "贝尔（紫）：同区有其他合法目标时不可被射击或拳击。夏安（绿）：拳击掉钱袋时直接收入囊中。姜戈（黑）：射击命中额外击退目标 1 节车厢。酒徒医生（蓝）：每轮起手抓 7 张牌。",
+          "幽灵（白）：每轮第 1 槽可选择暗置出牌。图科（红）：可穿透地板/车顶射击同车厢另一楼层。梅（黄）：移动或上下层可斜向一步直达相邻车厢另一楼层。警长（橙）：双枪可同时射击两名目标，并可逮捕匪徒没收 $500 通缉令。",
+          "第 5 轮结束后，若警长玩家未达成 4 项目标，则所有钱袋翻开计分：打出最多子弹的匪徒额外获得 $1000 神枪手奖励（平手共享），总身家最高者获胜！"
+        ]
+      }
+    ]
+  },
+  "reference": {
+    "title": "匪徒与警长一览",
+    "images": [
+      {
+        "asset_id": "reference",
+        "alt": "七位匪徒与山姆警长全角色卡",
+        "caption": "贝尔、夏安、姜戈、医生、幽灵、图科、梅与山姆警长"
+      }
+    ]
+  },
+  "components": [
+    { "component": "sandbox_panel" },
+    { "component": "table_scene" },
+    { "component": "secret_drawer" }
+  ],
+  "assets": {
+    "cover": "assets/cover.webp",
+    "table": "assets/table.webp",
+    "images": {
+      "act_belle_bullet": "assets/act-belle-bullet.webp",
+      "act_belle_floor": "assets/act-belle-floor.webp",
+      "act_belle_idea": "assets/act-belle-idea.webp",
+      "act_belle_marshal": "assets/act-belle-marshal.webp",
+      "act_belle_move": "assets/act-belle-move.webp",
+      "act_belle_punch": "assets/act-belle-punch.webp",
+      "act_belle_ride": "assets/act-belle-ride.webp",
+      "act_belle_rob": "assets/act-belle-rob.webp",
+      "act_belle_shoot": "assets/act-belle-shoot.webp",
+      "act_cheyenne_bullet": "assets/act-cheyenne-bullet.webp",
+      "act_cheyenne_floor": "assets/act-cheyenne-floor.webp",
+      "act_cheyenne_idea": "assets/act-cheyenne-idea.webp",
+      "act_cheyenne_marshal": "assets/act-cheyenne-marshal.webp",
+      "act_cheyenne_move": "assets/act-cheyenne-move.webp",
+      "act_cheyenne_punch": "assets/act-cheyenne-punch.webp",
+      "act_cheyenne_ride": "assets/act-cheyenne-ride.webp",
+      "act_cheyenne_rob": "assets/act-cheyenne-rob.webp",
+      "act_cheyenne_shoot": "assets/act-cheyenne-shoot.webp",
+      "act_django_bullet": "assets/act-django-bullet.webp",
+      "act_django_floor": "assets/act-django-floor.webp",
+      "act_django_idea": "assets/act-django-idea.webp",
+      "act_django_marshal": "assets/act-django-marshal.webp",
+      "act_django_move": "assets/act-django-move.webp",
+      "act_django_punch": "assets/act-django-punch.webp",
+      "act_django_ride": "assets/act-django-ride.webp",
+      "act_django_rob": "assets/act-django-rob.webp",
+      "act_django_shoot": "assets/act-django-shoot.webp",
+      "act_doc_bullet": "assets/act-doc-bullet.webp",
+      "act_doc_floor": "assets/act-doc-floor.webp",
+      "act_doc_idea": "assets/act-doc-idea.webp",
+      "act_doc_marshal": "assets/act-doc-marshal.webp",
+      "act_doc_move": "assets/act-doc-move.webp",
+      "act_doc_punch": "assets/act-doc-punch.webp",
+      "act_doc_ride": "assets/act-doc-ride.webp",
+      "act_doc_rob": "assets/act-doc-rob.webp",
+      "act_doc_shoot": "assets/act-doc-shoot.webp",
+      "act_ghost_bullet": "assets/act-ghost-bullet.webp",
+      "act_ghost_floor": "assets/act-ghost-floor.webp",
+      "act_ghost_idea": "assets/act-ghost-idea.webp",
+      "act_ghost_marshal": "assets/act-ghost-marshal.webp",
+      "act_ghost_move": "assets/act-ghost-move.webp",
+      "act_ghost_punch": "assets/act-ghost-punch.webp",
+      "act_ghost_ride": "assets/act-ghost-ride.webp",
+      "act_ghost_rob": "assets/act-ghost-rob.webp",
+      "act_ghost_shoot": "assets/act-ghost-shoot.webp",
+      "act_marshal_arrest": "assets/act-marshal-arrest.webp",
+      "act_marshal_bullet": "assets/act-marshal-bullet.webp",
+      "act_marshal_floor": "assets/act-marshal-floor.webp",
+      "act_marshal_move": "assets/act-marshal-move.webp",
+      "act_marshal_ride": "assets/act-marshal-ride.webp",
+      "act_marshal_shoot": "assets/act-marshal-shoot.webp",
+      "act_marshal_sprint": "assets/act-marshal-sprint.webp",
+      "act_mei_bullet": "assets/act-mei-bullet.webp",
+      "act_mei_floor": "assets/act-mei-floor.webp",
+      "act_mei_idea": "assets/act-mei-idea.webp",
+      "act_mei_marshal": "assets/act-mei-marshal.webp",
+      "act_mei_move": "assets/act-mei-move.webp",
+      "act_mei_punch": "assets/act-mei-punch.webp",
+      "act_mei_ride": "assets/act-mei-ride.webp",
+      "act_mei_rob": "assets/act-mei-rob.webp",
+      "act_mei_shoot": "assets/act-mei-shoot.webp",
+      "act_neutral_bullet": "assets/act-neutral-bullet.webp",
+      "act_tuco_bullet": "assets/act-tuco-bullet.webp",
+      "act_tuco_floor": "assets/act-tuco-floor.webp",
+      "act_tuco_idea": "assets/act-tuco-idea.webp",
+      "act_tuco_marshal": "assets/act-tuco-marshal.webp",
+      "act_tuco_move": "assets/act-tuco-move.webp",
+      "act_tuco_punch": "assets/act-tuco-punch.webp",
+      "act_tuco_ride": "assets/act-tuco-ride.webp",
+      "act_tuco_rob": "assets/act-tuco-rob.webp",
+      "act_tuco_shoot": "assets/act-tuco-shoot.webp",
+      "car_locomotive": "assets/car-locomotive.webp",
+      "car_prison": "assets/car-prison.webp",
+      "car_stagecoach": "assets/car-stagecoach.webp",
+      "car_wagon": "assets/car-wagon.webp",
+      "back": "assets/card-back.webp",
+      "card_rider_shotgun": "assets/card-rider-shotgun.webp",
+      "card_whiskey": "assets/card-whiskey.webp",
+      "char_belle": "assets/char-belle.webp",
+      "char_cheyenne": "assets/char-cheyenne.webp",
+      "char_django": "assets/char-django.webp",
+      "char_doc": "assets/char-doc.webp",
+      "char_ghost": "assets/char-ghost.webp",
+      "char_marshal": "assets/char-marshal.webp",
+      "char_mei": "assets/char-mei.webp",
+      "char_tuco": "assets/char-tuco.webp",
+      "floor_loco": "assets/floor-loco.webp",
+      "floor_prison": "assets/floor-prison.webp",
+      "floor_stagecoach": "assets/floor-stagecoach.webp",
+      "floor_wagon_1": "assets/floor-wagon-1.webp",
+      "floor_wagon_2": "assets/floor-wagon-2.webp",
+      "floor_wagon_3": "assets/floor-wagon-3.webp",
+      "floor_wagon_4": "assets/floor-wagon-4.webp",
+      "floor_wagon_5": "assets/floor-wagon-5.webp",
+      "goal_marshal": "assets/goal-marshal.webp",
+      "hostage_banker": "assets/hostage-banker.webp",
+      "hostage_countess": "assets/hostage-countess.webp",
+      "hostage_old_lady": "assets/hostage-old-lady.webp",
+      "hostage_photographer": "assets/hostage-photographer.webp",
+      "hostage_poker": "assets/hostage-poker.webp",
+      "hostage_poodle": "assets/hostage-poodle.webp",
+      "hostage_priest": "assets/hostage-priest.webp",
+      "hostage_teacher": "assets/hostage-teacher.webp",
+      "icon_jewel": "assets/loot-jewel.svg",
+      "icon_purse": "assets/loot-purse.svg",
+      "icon_strongbox": "assets/loot-strongbox.svg",
+      "loot_jewel": "assets/loot-jewel.svg",
+      "loot_mailbag": "assets/loot-mailbag.svg",
+      "loot_purse": "assets/loot-purse.svg",
+      "loot_strongbox": "assets/loot-strongbox.svg",
+      "map_desert": "assets/map-desert.webp",
+      "mode_base": "assets/mode-base.webp",
+      "mode_full": "assets/mode-full.webp",
+      "mode_marshal": "assets/mode-marshal.webp",
+      "mode_stagecoach": "assets/mode-stagecoach.webp",
+      "reference": "assets/reference.webp",
+      "roof_loco": "assets/roof-loco.webp",
+      "roof_prison": "assets/roof-prison.webp",
+      "roof_stagecoach": "assets/roof-stagecoach.webp",
+      "roof_wagon": "assets/roof-wagon.webp",
+      "round_angry_marshal": "assets/round-angry-marshal.webp",
+      "round_braking": "assets/round-braking.webp",
+      "round_bridge": "assets/round-bridge.webp",
+      "round_marshal_fury": "assets/round-marshal-fury.webp",
+      "round_prison_break": "assets/round-prison-break.webp",
+      "round_rebellion": "assets/round-rebellion.webp",
+      "round_stagecoach_rush": "assets/round-stagecoach-rush.webp",
+      "round_swivel_arm": "assets/round-swivel-arm.webp",
+      "round_take_it_all": "assets/round-take-it-all.webp",
+      "round_tunnels": "assets/round-tunnels.webp",
+      "round_whiskey_party": "assets/round-whiskey-party.webp",
+      "station_hostage": "assets/station-hostage.webp",
+      "station_pickpocketing": "assets/station-pickpocketing.webp",
+      "station_prison": "assets/station-prison.webp",
+      "station_revenge": "assets/station-revenge.webp",
+      "station_stagecoach": "assets/station-stagecoach.webp",
+      "token_sheriff": "assets/token-sheriff.webp",
+      "wanted_poster": "assets/wanted-poster.webp",
+      "dock_surface": "assets/dock/surface.svg",
+      "dock_hover": "assets/dock/hover.svg",
+      "dock_pressed": "assets/dock/pressed.svg",
+      "dock_play_card": "assets/dock/play-card.svg",
+      "dock_play_hidden": "assets/dock/play-hidden.svg",
+      "dock_draw_cards": "assets/dock/draw-cards.svg",
+      "dock_drink_whiskey": "assets/dock/drink-whiskey.svg",
+      "dock_resolve_move": "assets/dock/resolve-move.svg",
+      "dock_resolve_target": "assets/dock/resolve-target.svg",
+      "dock_resolve_rob": "assets/dock/resolve-rob.svg",
+      "dock_resolve_idea": "assets/dock/resolve-idea.svg"
+    }
+  },
+  "action_dock": {
+    "surface": {
+      "background": "dock_surface",
+      "opacity": 0.86
+    },
+    "font": {
+      "family": "serif",
+      "size": 15,
+      "weight": 600,
+      "color": "#FFF1D7",
+      "shadow": "dark"
+    },
+    "button": {
+      "background_color": "#744323",
+      "hover_background": "dock_hover",
+      "pressed_background": "dock_pressed",
+      "opacity": 0.88,
+      "radius": 12,
+      "layout": "icon_left",
+      "icon_size": 21
+    },
+    "actions": {
+      "play_card": { "icon": "dock_play_card" },
+      "play_hidden": { "icon": "dock_play_hidden" },
+      "draw_cards": { "icon": "dock_draw_cards" },
+      "drink_whiskey": { "icon": "dock_drink_whiskey" },
+      "resolve_move": { "icon": "dock_resolve_move" },
+      "resolve_target": { "icon": "dock_resolve_target" },
+      "resolve_rob": { "icon": "dock_resolve_rob" },
+      "resolve_idea": { "icon": "dock_resolve_idea" }
+    },
+    "confirm": {
+      "background_color": "#FFCE77",
+      "opacity": 0.78
+    }
+  }
+}

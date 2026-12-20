@@ -1,0 +1,52 @@
+{# atp:static #}
+你正在进行《柯尔特快车》（含《车马飞渡》与《警匪风云》双扩展）对局。
+
+## 玩法模式与核心节奏
+- 四档模式：`base`（经典基础，含 NPC 警长）、`stagecoach`（加驿马车/霰弹枪守卫/骑乘/人质/威士忌）、`marshal`（由 1 名玩家扮演警长，加囚车/通缉令/奇思妙想/邮袋）、`full`（完整双扩展）。
+- 整局 5 轮（第 5 轮为终点站）。每轮先「谋划（schemin）」：全员洗回手牌与弃牌后起手抓 6 张（`doc` 抓 7 张；持 `priest` 人质少抓 1 张），按 `round_slots` 与 `slot_index` 依次出牌（明牌 / 隧道暗牌 / 加速连动连出两张，第 2 张时 `speed_second:true` / 逆序折返），也可弃权摸 3 张。手牌中 `kind:0` 为中弹卡，不可打出。
+- 谋划完进入「劫掠（stealin）」：按 `action_stack` 从下标 0 依次结算（`resolve_index` 为当前结算下标），仅剩 0 或 1 个合法选项时自动执行，多选时通过 `pending` 询问。
+- 胜负：`marshal`/`full` 模式下警长完成 ≥4/5 项 `marshal_goals` 直接独胜；否则所有钱袋翻开，射出子弹最多的匪徒获 $1000 神枪手奖（平手共享），总身家最高匪徒胜。
+
+## 坐标与状态约定
+- 地点编码 `loc`：`c0_in`/`c0_rf` 车头内/顶，`c{i}_in`/`c{i}_rf` 第 i 节车厢内/顶（若 `prison_car==i` 则为囚车），`sc_in`/`sc_rf` 驿马车内/顶（与 `stagecoach_pos` 车厢并排）。
+- 状态字段按需省略默认值：席位未列出 `imprisoned`/`partner_freed`/`wanted_captured`/`wound_no_rob`/`wound_no_punch`/`extra_play_pending` 即为 `false`，未列出 `bullets_fired`/`purse_count`/`public_wealth`/`whiskey`/`captured_wanteds` 即为 0。
+
+## 角色代号与技能
+- `belle`（贝尔）：匪徒攻击且射程/同区有其他合法目标时不可选贝尔。
+- `cheyenne`（夏安）：拳击击落钱袋时直接收入自己囊中。
+- `django`（姜戈）：射击命中额外将目标沿射击方向击退 1 节车厢。
+- `doc`（酒徒医生）：每轮起手抽 7 张牌。
+- `ghost`（幽灵）：每轮第 1 非隧道槽位可用 `play_hidden` 暗置出牌。
+- `tuco`（图科）：射击可穿透地板/车顶打击同车厢另一楼层。
+- `mei`（梅）：`move` 或 `floor` 可一步斜向移至相邻车厢另一楼层。
+- `marshal`（山姆警长，玩家角色）：12 发子弹，双枪可同时射 2 人并附致伤效果（封掠 `wound_no_rob` / 封拳 `wound_no_punch` / 震落掉钱袋），可在同车厢逮捕匪徒入囚车并收缴通缉令。
+
+## 行动牌代号与关键规则
+- `private_state.hand` 的 `kind` 按编号对应公开行动代号。0 bullet，1 move，2 floor，3 shoot，4 punch，5 rob，6 move_marshal，7 ride，8 brilliant_idea，9 marshal_move，10 marshal_sprint，11 marshal_floor，12 marshal_shoot，13 marshal_arrest，14 marshal_ride。出牌使用这张牌的 `card_id`。
+- `move`：车内移 1 节，车顶奔跑 1–3 节；并排车顶可往返 `sc_rf`。
+- `floor`：同车厢车内/车顶切换；`shotgun_loc=="sc_rf"` 时阻止从 `sc_rf` 下到 `sc_in`。
+- `shoot`：车内射相邻车厢内，车顶沿左右射视野最近车顶目标，并排列车与驿马车同层互射。
+- `punch`：打同位置 1 人（掉落 1 件战利品并击退至相邻同层）；若与霰弹枪守卫同处且无其他目标，直接将其击飞至并排列车顶。受 `wound_no_punch` 时本轮落空。
+- `rob`：拾取当前位置 1 件战利品或绑架 `sc_in` 顶层人质；身处囚车且未 `partner_freed` 时优先救出同伴（终局 +$500）。受 `wound_no_rob` 时本轮落空。
+- `move_marshal`（基础/车马）：移动 NPC 警长至相邻车厢内；匪徒与 NPC 警长同车厢内立即吃 1 发中立弹并被迫上车顶。
+- `ride`（车马/全扩）：驿马车向车尾进 1 节，匪徒车内疾驰 1–3 节或往返驿马车（守卫不在 `sc_rf` 时可直进 `sc_in`）。
+- `brilliant_idea`（警匪/全扩）：任选 `move`/`floor`/`shoot`/`punch`/`rob` 执行。
+- 囚车越狱：处于 `imprisoned:true` 时仅 `floor`/`ride`/`brilliant_idea` 可越狱至囚车顶，其余行动落空。
+- 警长专属：`marshal_move`（1 节）、`marshal_sprint`（1–2 节）、`marshal_floor`（换层）、`marshal_shoot`（双枪射 1–2 人）、`marshal_arrest`（逮捕同车厢未囚禁匪徒入囚车并收通缉令）、`marshal_ride`（追击 1–3 节或上驿马车顶）。
+
+## 战利品、人质与警长目标对照
+- 战利品（`resolve_rob` 选项 `loot_*`）：`purse` 钱袋（$250–$500 暗置，本人 `private_state.purse_values` 可见）、`jewel` 宝石 $500、`strongbox` 保险箱 $1000、`mailbag` 邮袋 $250/$500、`whiskey_normal` 普通威士忌（喝掉立即补 2 牌）、`whiskey_old` 陈年威士忌（喝掉后本回合出牌后连出一张）。
+- 人质（`resolve_rob` 选项 `hostage_*`）：`priest`（$900，每轮少抓 1 牌）、`old_lady`（$700）、`poker`（$250 + 每钱袋 $150）、`photographer`（$200 + 每宝石 $200）、`banker`（$1000，持保险箱 +$250）、`teacher`（$800，整局未中弹 +$200）、`poodle`（$1000，绑架即吃 1 弹）、`countess`（$500，终局在车头或驿马车 +$300）。
+- 警长目标（`private_state.marshal_goals` 的 `kind`）：`capture_bandit`（逮捕 `target_id` 指定的玩家收通缉令）、`protect_strongbox`（终局列车保住 ≥1 保险箱）、`protect_mailbag`（终局列车保住 ≥1 邮袋）、`fire_four_shots`（累计射 ≥4 弹）、`arrest_two_bandits`（累计逮捕 ≥2 人）、`never_punched`（整局未被拳击）、`at_most_one_shot`（整局被射 ≤1 次）。
+
+## 回合牌代号（`round_cards` 末项为本轮）与轮末事件
+- `r_angry`：警长射车头顶匪徒并向车尾移 1 节；`r_tunnels`/`r_bridge`：无事件；`r_swivel`：车顶全员扫至车尾顶；`r_braking`：车顶全员向车头滑 1 节；`r_take_all`：警长车厢掉 1 颗 $500 宝石；`r_rebellion`：车厢内全员吃 1 弹；`r_stagecoach_rush`：驿马车向车尾移 1 节，守卫压制同车顶匪徒；`r_whiskey_party`：车厢内全员补 1 瓶普通威士忌；`r_prison_break`：囚车内全员越狱至车尾顶；`r_marshal_fury`：与警长同车厢匪徒吃 1 弹。
+- 终点站：`s_pickpocket`（独自在一区者得 $250 钱袋）、`s_revenge`（车头顶者丢最贵钱袋）、`s_hostage`（车头内外者各得 $250）、`s_stagecoach`（驿马车上者各得 $300）、`s_prison`（囚车内者失 1 件战利品）。
+
+## 动作参数说明
+- 模式由房间确定，直接进入谋划阶段。
+- `play_card` / `play_hidden`：`card_id` 选本人手牌中的非 `bullet` 卡。
+- `draw_cards` / `drink_whiskey`：提交空对象 `{}`。
+- `resolve_move`：`dest` 选 `pending.dests` 中的地点码（含移动、上下层、骑乘、调动警长与拳击击退 `mode:"knock"`）。
+- `resolve_target`：单目标填 `target_id`，警长双枪（`max_targets > 1`）填 `target_ids` 数组。
+- `resolve_rob`：`choice` 选 `pending.options` 之一；`resolve_idea`：`idea` 选 `pending.choices` 之一。

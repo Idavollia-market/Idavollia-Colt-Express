@@ -1,0 +1,40 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "mode"
+  ],
+  "properties": {
+    "mode": {
+      "title": "列车玩法",
+      "type": "string",
+      "default": "base",
+      "oneOf": [
+        {
+          "const": "base",
+          "title": "经典基础",
+          "description": "全员扮演匪徒，警长由系统控制。",
+          "x-image": "mode_base"
+        },
+        {
+          "const": "stagecoach",
+          "title": "车马飞渡",
+          "description": "加入驿马车、霰弹枪守卫、骑乘、人质与威士忌。",
+          "x-image": "mode_stagecoach"
+        },
+        {
+          "const": "marshal",
+          "title": "警匪风云",
+          "description": "随机一名玩家担任警长，完成五项目标中的四项即可独胜。加入囚车与通缉令。",
+          "x-image": "mode_marshal"
+        },
+        {
+          "const": "full",
+          "title": "完整双扩展",
+          "description": "同时开启车马飞渡和警匪风云，随机一人担任警长。",
+          "x-image": "mode_full"
+        }
+      ]
+    }
+  }
+}

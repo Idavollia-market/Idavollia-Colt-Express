@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="480" height="96" viewBox="0 0 480 96">
+  <defs>
+    <linearGradient id="base" x2="0" y2="1">
+      <stop stop-color="#583321"/>
+      <stop offset="1" stop-color="#271912"/>
+    </linearGradient>
+    <pattern id="lace" width="120" height="48" patternUnits="userSpaceOnUse">
+      <path d="M0 9h120M0 39h120" stroke="#F7BC63" stroke-width="1.5"/>
+      <path d="M10 4v40M30 4v40M50 4v40M70 4v40M90 4v40M110 4v40" stroke="#F7BC63" stroke-width="4" opacity=".6"/>
+      <path d="M0 16h120M0 32h120" stroke="#F7BC63" stroke-width=".8" stroke-dasharray="5 4"/>
+    </pattern>
+  </defs>
+  <path fill="url(#base)" d="M0 0h480v96H0z"/>
+  <path fill="url(#lace)" opacity=".16" d="M0 0h480v96H0z"/>
+</svg>

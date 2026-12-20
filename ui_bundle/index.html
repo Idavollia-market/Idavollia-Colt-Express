@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>柯尔特快车</title>
+    <link rel="stylesheet" href="./panel.css">
+  </head>
+  <body>
+    <main id="stage">
+      <header id="banner"></header>
+      <section id="seats"></section>
+      <section id="train"></section>
+      <section id="piles"></section>
+      <section id="choices"></section>
+      <section id="hand" data-anchor="custom:hand"></section>
+      <section id="inspect" hidden></section>
+    </main>
+    <div id="flyers"></div>
+    <footer id="queue" hidden>
+      <img id="queue-art" alt="">
+      <div>
+        <strong id="queue-title"></strong>
+        <p id="queue-detail"></p>
+      </div>
+      <button type="button" id="queue-skip">跳过</button>
+    </footer>
+    <dialog id="detail">
+      <div id="detail-art"></div>
+      <p id="detail-text"></p>
+      <button type="button" id="detail-close">关闭</button>
+    </dialog>
+    <script src="./motion-scheduler.js"></script>
+    <script src="./actions.js"></script>
+    <script src="./panel.js"></script>
+  </body>
+</html>
