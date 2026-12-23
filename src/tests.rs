@@ -122,6 +122,28 @@ fn play_full_game(n: u32, mode: &str, seed: u64) -> (Value, usize, VictoryResult
     }
 }
 
+fn collect_stage_components<'a>(node: &'a LayoutNode, out: &mut Vec<&'a StageComponent>) {
+    match node {
+        LayoutNode::Item { content, .. } => out.push(content),
+        LayoutNode::Row { children, .. } | LayoutNode::Column { children, .. } => {
+            assert!(!children.is_empty(), "布局容器不得为空");
+            for child in children {
+                collect_stage_components(child, out);
+            }
+        }
+    }
+}
+
+fn stage_components(directives: &[UiDirective]) -> Vec<&StageComponent> {
+    let mut out = Vec::new();
+    for directive in directives {
+        if let UiDirective::Layout { root } = directive {
+            collect_stage_components(root, &mut out);
+        }
+    }
+    out
+}
+
 fn assert_zero_leak(plugin: &ColtExpress, state: &PluginState, n: u32) {
     let board: Board = serde_json::from_value(state.data.clone()).unwrap();
     if board.stage == Stage::Over {
@@ -141,9 +163,17 @@ fn assert_zero_leak(plugin: &ColtExpress, state: &PluginState, n: u32) {
         .expect("spectator view");
     assert_eq!(spec.private_state, json!({}));
     assert!(spec.allowed_actions.is_empty());
-    assert!(spec.ui_directives.iter().any(|directive| matches!(directive, UiDirective::SandboxPanel)));
-    let train = spec.ui_directives.iter().find_map(|directive| match directive {
-        UiDirective::TableScene { zones, .. } => zones.iter().find(|zone| zone.id == "train"),
+    assert_eq!(
+        spec.ui_directives
+            .iter()
+            .filter(|d| matches!(d, UiDirective::Layout { .. }))
+            .count(),
+        1
+    );
+    let spec_stage = stage_components(&spec.ui_directives);
+    assert!(spec_stage.iter().any(|c| matches!(c, StageComponent::SandboxPanel)));
+    let train = spec_stage.iter().find_map(|c| match c {
+        StageComponent::TableScene { zones, .. } => zones.iter().find(|zone| zone.id == "train"),
         _ => None,
     }).expect("沙盒不可用时，普通观战的标准牌桌仍须呈现列车");
     assert_eq!(train.slot, TableSlot::Center);
@@ -153,7 +183,8 @@ fn assert_zero_leak(plugin: &ColtExpress, state: &PluginState, n: u32) {
         assert_eq!(car.asset_id, board.car_asset(zone));
         assert_eq!(car.alt, board.car_label(zone));
     }
-    assert!(!spec.ui_directives.iter().any(|directive| matches!(directive, UiDirective::TargetSelector { .. })));
+    assert!(!serde_json::to_string(&spec.ui_directives).unwrap().contains("target_selector"));
+    assert!(!serde_json::to_string(&spec.ui_directives).unwrap().contains("center_note"));
     assert!(spec.public_state.get("hand").is_none());
     assert!(spec.public_state.get("purse_values").is_none());
     assert!(spec.public_state.get("marshal_goals").is_none());
@@ -181,7 +212,11 @@ fn assert_zero_leak(plugin: &ColtExpress, state: &PluginState, n: u32) {
                 },
             })
             .expect("player view");
-        assert!(view.ui_directives.iter().any(|directive| matches!(directive, UiDirective::SandboxPanel)));
+        assert!(
+            stage_components(&view.ui_directives)
+                .iter()
+                .any(|c| matches!(c, StageComponent::SandboxPanel))
+        );
         let view_str = serde_json::to_string(&view).unwrap();
         if let Some(ps) = board.players.get(&pid) {
             for card in &ps.hand {
@@ -771,4 +806,14 @@ fn projected_view_is_compact_and_parity_complete() {
         .find(|s| s["actor_id"] == json!(marshal_id))
         .unwrap();
     assert_eq!(m_seat["captured_wanteds"], json!(1));
+    let move_action = stealin_view
+        .allowed_actions
+        .iter()
+        .find(|a| a.action_type == "resolve_move")
+        .expect("击退决策应提供 resolve_move");
+    let dest_opts = move_action.payload_schema["properties"]["dest"]["oneOf"]
+        .as_array()
+        .expect("resolve_move 应包含带标题的 oneOf 选项");
+    assert!(!dest_opts.is_empty());
+    assert!(dest_opts[0]["title"].as_str().is_some_and(|t| !t.is_empty()));
 }

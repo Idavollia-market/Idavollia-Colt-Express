@@ -7,6 +7,10 @@
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
 
+html { overflow: hidden; }
+html.allocated { height: 100%; overflow: auto; }
+html.allocated body { min-height: 100%; }
+
 body {
   margin: 0;
   background:

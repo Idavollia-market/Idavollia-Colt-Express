@@ -28,8 +28,13 @@ impl Board {
         if mine && self.active_actor().as_deref() == Some(viewer.viewer_id.as_str()) {
             self.offer_actions(&viewer.viewer_id, &mut actions);
         }
-        let mut ui = vec![UiDirective::SandboxPanel];
-        ui.push(self.build_table(&viewer, mine, god));
+        let mut ui = vec![layout(
+            column([
+                item(StageComponent::SandboxPanel).height(auto()),
+                item(self.build_table(&viewer, mine, god)).height(auto()),
+            ])
+            .gap(GapToken::Md),
+        )];
         if mine || god {
             ui.push(UiDirective::SecretDrawer {
                 entries: if god {
@@ -507,13 +512,18 @@ impl Board {
                 let Some(ps) = self.players.get(actor_id) else {
                     return;
                 };
-                let playable_ids: Vec<Value> = ps
+                let playable_cards: Vec<(&String, &'static str)> = ps
                     .hand
                     .iter()
                     .filter(|c| c.kind.is_playable())
-                    .map(|c| json!(c.id))
+                    .map(|c| (&c.id, c.kind.label()))
                     .collect();
-                if !playable_ids.is_empty() {
+                if !playable_cards.is_empty() {
+                    let playable_ids: Vec<Value> = playable_cards.iter().map(|(id, _)| json!(id)).collect();
+                    let playable_options: Vec<Value> = playable_cards
+                        .iter()
+                        .map(|(id, label)| json!({ "const": id, "title": label }))
+                        .collect();
                     let is_tunnel = self.current_slot() == Some(super::cards::TurnSlot::Tunnel);
                     actions.push(schema(
                         "play_card",
@@ -523,7 +533,8 @@ impl Board {
                             "card_id": {
                                 "title": "要打出的行动牌",
                                 "type": "string",
-                                "enum": playable_ids
+                                "enum": playable_ids,
+                                "oneOf": playable_options
                             }
                         }),
                     ));
@@ -536,7 +547,8 @@ impl Board {
                                 "card_id": {
                                     "title": "背面暗置打出的行动牌",
                                     "type": "string",
-                                    "enum": playable_ids
+                                    "enum": playable_ids,
+                                    "oneOf": playable_options
                                 }
                             }),
                         ));
@@ -555,12 +567,16 @@ impl Board {
             Stage::Stealin => match &self.pending {
                 Some(Pending::Move { dests, .. }) => {
                     let codes: Vec<Value> = dests.iter().map(|d| json!(d.code)).collect();
+                    let options: Vec<Value> = dests
+                        .iter()
+                        .map(|d| json!({ "const": d.code, "title": d.label }))
+                        .collect();
                     actions.push(schema(
                         "resolve_move",
                         "确认移动位置",
                         &["dest"],
                         json!({
-                            "dest": { "title": "目的地", "type": "string", "enum": codes }
+                            "dest": { "title": "目的地", "type": "string", "enum": codes, "oneOf": options }
                         }),
                     ));
                 }
@@ -570,13 +586,23 @@ impl Board {
                     ..
                 }) => {
                     let tvals: Vec<Value> = targets.iter().map(|t| json!(t)).collect();
+                    let toptions: Vec<Value> = targets
+                        .iter()
+                        .map(|t| {
+                            let title = match self.players.get(t) {
+                                Some(ps) => format!("{}（{}）", self.seat_name(t), ps.character.name()),
+                                None => self.seat_name(t).to_string(),
+                            };
+                            json!({ "const": t, "title": title })
+                        })
+                        .collect();
                     if *max_targets <= 1 {
                         actions.push(schema(
                             "resolve_target",
                             "确认目标",
                             &["target_id"],
                             json!({
-                                "target_id": { "title": "目标席位", "type": "string", "enum": tvals }
+                                "target_id": { "title": "目标席位", "type": "string", "enum": tvals, "oneOf": toptions }
                             }),
                         ));
                     } else {
@@ -591,7 +617,7 @@ impl Board {
                                     "minItems": 1,
                                     "maxItems": max_targets,
                                     "uniqueItems": true,
-                                    "items": { "type": "string", "enum": tvals }
+                                    "items": { "type": "string", "enum": tvals, "oneOf": toptions }
                                 }
                             }),
                         ));
@@ -599,23 +625,41 @@ impl Board {
                 }
                 Some(Pending::Rob { options, .. }) => {
                     let codes: Vec<Value> = options.iter().map(|o| json!(o.code)).collect();
+                    let opts: Vec<Value> = options
+                        .iter()
+                        .map(|o| json!({ "const": o.code, "title": o.label }))
+                        .collect();
                     actions.push(schema(
                         "resolve_rob",
                         "确认劫掠目标",
                         &["choice"],
                         json!({
-                            "choice": { "title": "战利品或人质", "type": "string", "enum": codes }
+                            "choice": { "title": "战利品或人质", "type": "string", "enum": codes, "oneOf": opts }
                         }),
                     ));
                 }
                 Some(Pending::Idea { choices, .. }) => {
                     let vals: Vec<Value> = choices.iter().map(|c| json!(c)).collect();
+                    let opts: Vec<Value> = choices
+                        .iter()
+                        .map(|c| {
+                            let title = match c.as_str() {
+                                "move" => "移动",
+                                "floor" => "上下层",
+                                "shoot" => "射击",
+                                "punch" => "拳击",
+                                "rob" => "劫掠",
+                                other => other,
+                            };
+                            json!({ "const": c, "title": title })
+                        })
+                        .collect();
                     actions.push(schema(
                         "resolve_idea",
                         "发动奇思妙想",
                         &["idea"],
                         json!({
-                            "idea": { "title": "执行行动", "type": "string", "enum": vals }
+                            "idea": { "title": "执行行动", "type": "string", "enum": vals, "oneOf": opts }
                         }),
                     ));
                 }
@@ -626,7 +670,7 @@ impl Board {
     }
 
     /// 构筑椭圆牌桌视图（列车居中横排、回合牌居左、行动牌堆居右、手牌扇形展开、全流程零下拉框）。
-    fn build_table(&self, viewer: &ViewerContext, mine: bool, god: bool) -> UiDirective {
+    fn build_table(&self, viewer: &ViewerContext, mine: bool, god: bool) -> StageComponent {
         let over = self.stage == Stage::Over;
         let winners = self
             .outcome
@@ -1099,7 +1143,7 @@ impl Board {
                 .map(|c| {
                     let playable = can_play && c.kind.is_playable();
                     TableCard {
-                    instance_id: None,
+                        instance_id: Some(c.id.clone()),
                         asset_id: c.kind.asset_id(ps.character),
                         alt: c.kind.label().into(),
                         caption: Some(c.kind.label().into()),
@@ -1135,16 +1179,7 @@ impl Board {
             });
         }
 
-        TableScene_dir(seats, zones)
-    }
-}
-
-#[allow(non_snake_case)]
-fn TableScene_dir(seats: Vec<TableSeat>, zones: Vec<TableZone>) -> UiDirective {
-    UiDirective::TableScene {
-        center_note: None,
-        seats,
-        zones,
+        StageComponent::TableScene { seats, zones }
     }
 }
 

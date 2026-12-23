@@ -26,6 +26,7 @@ const detailText = document.querySelector('#detail-text')
 let view
 let readOnly = false
 let busy = false
+let autoHeight = false
 let pickedTargets = []
 let flyNodes = []
 
@@ -82,8 +83,13 @@ function seatName(id) {
 }
 
 function reportHeight() {
-  const height = Math.ceil(document.documentElement.getBoundingClientRect().height)
-  parent.postMessage({ type: 'resize', height }, '*')
+  if (!autoHeight) return
+  const stageHeight = stage ? stage.getBoundingClientRect().height : 0
+  const queueHeight = queue && !queue.hidden ? queue.getBoundingClientRect().height + 12 : 0
+  const height = Math.ceil(stageHeight + queueHeight)
+  if (Number.isFinite(height) && height > 0) {
+    parent.postMessage({ type: 'resize', height }, '*')
+  }
 }
 
 const actions = window.AtpActions.connect({
@@ -591,8 +597,33 @@ function renderChoices() {
   choices.hidden = choices.childElementCount === 0
 }
 
+function findLayoutComponent(node, name) {
+  if (!node || typeof node !== 'object') return null
+  if (node.kind === 'item') {
+    return node.content?.component === name ? node.content : null
+  }
+  if (Array.isArray(node.children)) {
+    for (const child of node.children) {
+      const found = findLayoutComponent(child, name)
+      if (found) return found
+    }
+  }
+  return null
+}
+
+function findStageComponent(directives, name) {
+  for (const directive of directives || []) {
+    if (directive?.component === name) return directive
+    if (directive?.component === 'layout') {
+      const found = findLayoutComponent(directive.root, name)
+      if (found) return found
+    }
+  }
+  return null
+}
+
 function tableHand() {
-  const scene = (view?.ui_directives || []).find((item) => item.component === 'table_scene')
+  const scene = findStageComponent(view?.ui_directives, 'table_scene')
   return scene?.zones?.find((zone) => zone.id === 'hand')?.cards || []
 }
 
@@ -683,13 +714,22 @@ function render() {
 
 window.addEventListener('message', ({ source, data }) => {
   if (source !== parent || !data) return
+  if (data.type === 'layout_mode') {
+    autoHeight = data.height === 'auto'
+    document.documentElement.classList.toggle('allocated', !autoHeight)
+    if (autoHeight) reportHeight()
+    return
+  }
   if (data.type === 'view_sync') {
     view = data.view
     readOnly = data.read_only === true
-    if (scheduler) {
-      try { scheduler.schedule(data.presentation ?? null, data.speed) } catch (error) {}
-    }
     render()
+    if (scheduler) {
+      try {
+        if (Number.isFinite(data.speed) && data.speed > 0) scheduler.setSpeed(data.speed)
+        scheduler.schedule(data.presentation ?? null, data.speed)
+      } catch (error) {}
+    }
   }
 })
 
@@ -698,7 +738,8 @@ queueSkip?.addEventListener('click', () => {
 })
 document.querySelector('#detail-close')?.addEventListener('click', () => detail?.close())
 if (typeof ResizeObserver === 'function') {
-  new ResizeObserver(() => reportHeight()).observe(document.documentElement)
+  const ro = new ResizeObserver(() => reportHeight())
+  if (stage) ro.observe(stage)
+  if (queue) ro.observe(queue)
 }
-parent.postMessage({ type: 'ready', replaces_table: true }, '*')
-reportHeight()
+parent.postMessage({ type: 'ready' }, '*')
