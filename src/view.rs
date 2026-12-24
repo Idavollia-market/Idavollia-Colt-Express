@@ -785,7 +785,7 @@ impl Board {
                     detail: Some(ps.character.power_desc().into()),
                     detail_placement: None,
                     face_down: false,
-                    pick: None,
+                    value: None,
                 }];
 
                 TableSeat {
@@ -810,6 +810,7 @@ impl Board {
             })
             .collect();
 
+        let mut actions = Vec::new();
         let mut zones = Vec::new();
 
         // 1. 左侧牌堆：本局回合牌进度（最上方为当前回合牌，点开可检视前几轮与本轮事件）
@@ -828,7 +829,7 @@ impl Board {
                     detail: Some(format!("槽位：{}。{}", slots_desc.join(" → "), rc.detail)),
                     detail_placement: None,
                     face_down: false,
-                    pick: None,
+                    value: None,
                 }
             })
             .collect();
@@ -836,11 +837,8 @@ impl Board {
             id: "rounds".into(),
             slot: TableSlot::Pile,
             label: format!("回合牌 ({}/5)", self.round_num),
-            when_field: None,
             count: Some(self.round_num),
-            order_field: None,
             cards: round_cards,
-            drops: None,
                 tokens: None,
         });
 
@@ -866,7 +864,7 @@ impl Board {
                     detail: None,
                     detail_placement: None,
                     face_down: false,
-                    pick: None,
+                    value: None,
                 }
             })
             .collect();
@@ -874,18 +872,8 @@ impl Board {
             id: "train".into(),
             slot: TableSlot::Center,
             label: "列车".into(),
-            when_field: None,
             count: None,
-            order_field: None,
             cards: cars,
-            drops: ghost_drop.then(|| vec![TableDrop {
-                action_type: "play_card".into(),
-                carry_from_field: "card_id".into(),
-                label: "明牌打出".into(),
-                target_field: None,
-                target_ids: None,
-                confirm: Some(true),
-            }]),
             tokens: None,
         });
 
@@ -910,7 +898,7 @@ impl Board {
                         detail: Some(e.kind.detail().into()),
                         detail_placement: None,
                         face_down: false,
-                        pick: None,
+                        value: None,
                     }
                 } else {
                     TableCard {
@@ -921,7 +909,7 @@ impl Board {
                         detail: Some("隧道或幽灵暗置打出的行动牌，待劫掠阶段翻开。".into()),
                         detail_placement: None,
                         face_down: true,
-                        pick: None,
+                        value: None,
                     }
                 }
             })
@@ -935,24 +923,12 @@ impl Board {
                 "行动牌堆"
             }
             .into(),
-            when_field: None,
             count: Some(self.action_stack.len() as u32),
-            order_field: None,
             cards: stack_cards,
-            drops: ghost_drop.then(|| {
-                vec![TableDrop {
-                    action_type: "play_hidden".into(),
-                    carry_from_field: "card_id".into(),
-                    label: "幽灵暗置打出".into(),
-                    target_field: None,
-                    target_ids: None,
-                    confirm: Some(true),
-                }]
-            }),
             tokens: None,
         });
 
-        // 4. 劫掠阶段候选区：移动落点同时挂在列车楼层和明牌选项上，点一下就结算。
+        // 劫掠阶段通过候选牌预填，统一在行动区确认。
         if mine
             && self.stage == Stage::Stealin
             && self.active_actor().as_deref() == Some(viewer.viewer_id.as_str())
@@ -969,28 +945,16 @@ impl Board {
                             detail: Some(dest.detail.clone()),
                             detail_placement: None,
                             face_down: false,
-                            pick: Some(TablePick {
-                                action_type: "resolve_move".into(),
-                                field: "dest".into(),
-                                value: json!(dest.code),
-                                requires: vec![],
-                                target_ids: vec![],
-                                primary: true,
-                                await_drop: None,
-                                hint: None,
-                                confirm: Some(false),
-                            }),
+                            value: Some(json!(dest.code)),
                         })
                         .collect();
+                    actions.push(TableAction::new("resolve_move", vec![TableBinding::choices("move_choices", "dest")]));
                     zones.push(TableZone {
                         id: "move_choices".into(),
                         slot: TableSlot::Choices,
                         label: "选择这一步的落点".into(),
-                        when_field: None,
                         count: None,
-                        order_field: None,
                         cards,
-                        drops: None,
                 tokens: None,
                     });
                 }
@@ -1005,28 +969,16 @@ impl Board {
                             detail: Some(o.detail.clone()),
                             detail_placement: None,
                             face_down: false,
-                            pick: Some(TablePick {
-                                action_type: "resolve_rob".into(),
-                                field: "choice".into(),
-                                value: json!(o.code),
-                                requires: vec![],
-                                target_ids: vec![],
-                                primary: true,
-                                await_drop: None,
-                                hint: None,
-                                confirm: Some(false),
-                            }),
+                            value: Some(json!(o.code)),
                         })
                         .collect();
+                    actions.push(TableAction::new("resolve_rob", vec![TableBinding::choices("rob_choices", "choice")]));
                     zones.push(TableZone {
                         id: "rob_choices".into(),
                         slot: TableSlot::Choices,
                         label: "选择劫掠战利品".into(),
-                        when_field: None,
                         count: None,
-                        order_field: None,
                         cards,
-                        drops: None,
                 tokens: None,
                     });
                 }
@@ -1053,29 +1005,17 @@ impl Board {
                                 detail: Some(self.loc_label(self.players[target].location)),
                                 detail_placement: None,
                                 face_down: false,
-                                pick: Some(TablePick {
-                                    action_type: "resolve_target".into(),
-                                    field: "target_id".into(),
-                                    value: json!(target),
-                                    requires: vec![],
-                                    target_ids: vec![],
-                                    primary: true,
-                                    await_drop: None,
-                                    hint: None,
-                                    confirm: Some(false),
-                                }),
+                            value: Some(json!(target)),
                             })
                         })
                         .collect();
+                    actions.push(TableAction::new("resolve_target", vec![TableBinding::choices("target_choices", "target_id"), TableBinding::seats("target_id")]));
                     zones.push(TableZone {
                         id: "target_choices".into(),
                         slot: TableSlot::Choices,
                         label: "选择目标".into(),
-                        when_field: None,
                         count: None,
-                        order_field: None,
                         cards,
-                        drops: None,
                 tokens: None,
                     });
                 }
@@ -1103,29 +1043,17 @@ impl Board {
                                 detail: Some(kind.detail().into()),
                                 detail_placement: None,
                                 face_down: false,
-                                pick: Some(TablePick {
-                                    action_type: "resolve_idea".into(),
-                                    field: "idea".into(),
-                                    value: json!(code),
-                                    requires: vec![],
-                                    target_ids: vec![],
-                                    primary: true,
-                                    await_drop: None,
-                                    hint: None,
-                                    confirm: Some(false),
-                                }),
+                            value: Some(json!(code)),
                             }
                         })
                         .collect();
+                    actions.push(TableAction::new("resolve_idea", vec![TableBinding::choices("idea_choices", "idea")]));
                     zones.push(TableZone {
                         id: "idea_choices".into(),
                         slot: TableSlot::Choices,
                         label: "奇思妙想 · 选择要执行的行动".into(),
-                        when_field: None,
                         count: None,
-                        order_field: None,
                         cards,
-                        drops: None,
                 tokens: None,
                     });
                 }
@@ -1137,11 +1065,20 @@ impl Board {
         if mine && let Some(ps) = self.players.get(&viewer.viewer_id) {
             let can_play = self.stage == Stage::Schemin
                 && self.active_actor().as_deref() == Some(viewer.viewer_id.as_str());
+            if can_play && ps.hand.iter().any(|c| c.kind.is_playable()) {
+                let mut hand = TableBinding::cards("hand", "card_id");
+                let mut bindings = vec![hand.clone()];
+                if ghost_drop {
+                    hand.hint = Some("幽灵首回合：点列车区明牌打出，或点右侧行动牌堆背面暗置打出".into());
+                    bindings = vec![hand.clone(), TableBinding::zone("train", "明牌打出")];
+                    actions.push(TableAction::new("play_hidden", vec![hand, TableBinding::zone("action_stack", "幽灵暗置打出")]));
+                }
+                actions.push(TableAction::new("play_card", bindings));
+            }
             let hand_cards: Vec<TableCard> = ps
                 .hand
                 .iter()
                 .map(|c| {
-                    let playable = can_play && c.kind.is_playable();
                     TableCard {
                         instance_id: Some(c.id.clone()),
                         asset_id: c.kind.asset_id(ps.character),
@@ -1150,19 +1087,7 @@ impl Board {
                         detail: Some(c.kind.detail().into()),
                         detail_placement: None,
                         face_down: false,
-                        pick: playable.then(|| TablePick {
-                            action_type: "play_card".into(),
-                            field: "card_id".into(),
-                            value: json!(c.id),
-                            requires: vec![],
-                            target_ids: vec![],
-                            primary: true,
-                            await_drop: ghost_drop.then_some(true),
-                            hint: ghost_drop.then(|| {
-                                "幽灵首回合：点列车区明牌打出，或点右侧行动牌堆背面暗置打出".into()
-                            }),
-                            confirm: Some(true),
-                        }),
+                        value: None,
                     }
                 })
                 .collect();
@@ -1170,16 +1095,13 @@ impl Board {
                 id: "hand".into(),
                 slot: TableSlot::Hand,
                 label: format!("我的手牌（牌库余 {} 张）", ps.deck.len()),
-                when_field: None,
                 count: Some(hand_cards.len() as u32),
-                order_field: None,
                 cards: hand_cards,
-                drops: None,
                 tokens: None,
             });
         }
 
-        StageComponent::TableScene { seats, zones }
+        StageComponent::TableScene { seats, zones, actions }
     }
 }
 

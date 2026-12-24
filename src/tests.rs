@@ -535,6 +535,25 @@ fn presentation_hides_face_down_cards_and_purse_values() {
         data: serde_json::to_value(&board).unwrap(),
         identities: Default::default(),
     };
+    let view = plugin.project_view(ProjectViewInput {
+        state: state.clone(),
+        viewer: ViewerContext {
+            viewer_id: "p1".into(),
+            role_id: None,
+            team_id: None,
+            access: ViewerAccess::Player,
+        },
+    }).unwrap();
+    let (zones, actions) = stage_components(&view.ui_directives).into_iter().find_map(|component| match component {
+        StageComponent::TableScene { zones, actions, .. } => Some((zones, actions)),
+        _ => None,
+    }).unwrap();
+    assert!(zones.iter().flat_map(|z| &z.cards).any(|c| c.instance_id.as_ref() == Some(&card_id)));
+    for (kind, zone) in [("play_card","train"),("play_hidden","action_stack")] {
+        let entry = actions.iter().find(|a| a.action_type == kind).unwrap();
+        assert!(entry.bindings.iter().any(|b| b.assign.contains_key("card_id")));
+        assert!(entry.bindings.iter().any(|b| matches!(&b.source, TableSource::Zone { id: Some(id) } if id == zone)));
+    }
     let step = plugin
         .apply_action(
             ApplyActionInput {
