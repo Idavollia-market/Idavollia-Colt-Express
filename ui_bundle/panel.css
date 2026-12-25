@@ -224,3 +224,30 @@ button, .card, .token, .floor {
 @media (max-width: 720px) {
   #piles { grid-template-columns: 1fr; }
 }
+/* 手牌和待选动作独立于列车滚动，避免翻看牌堆时失去当前选择。 */
+#railway {display:grid;grid-template-columns:minmax(0,1fr);grid-auto-rows:max-content;gap:8px;min-width:0}
+html.allocated #stage {height:100dvh;grid-template-rows:minmax(0,1fr) auto auto;gap:5px;padding:6px}
+html.allocated #railway {overflow:auto;scrollbar-width:thin;align-content:start;padding-top:36px}
+html.allocated #hand {grid-row:3;min-width:0;padding:4px 8px;font-size:12px}
+html.allocated #choices {grid-row:2;min-width:0;max-height:23vh;overflow:auto;align-items:center;padding:5px 9px}
+html.allocated #hand-row {flex-wrap:nowrap;overflow:auto;scrollbar-width:thin;padding:5px;gap:6px}
+html.allocated #hand-row .card {width:clamp(62px,10vw,94px);flex:none}
+html.allocated #hand-row .card img {height:clamp(46px,14vh,100px)}
+html.allocated #choices .card img {height:11vh}
+html.allocated #queue {position:fixed;top:42px;bottom:auto;left:0;right:0;max-height:33vh;overflow:auto;z-index:8}
+html.allocated #detail {max-height:calc(100dvh - 65px);overflow:auto}
+@media(max-height:560px) {
+  #railway {gap:5px}
+  #seats {order:1}
+  #train {min-height:0}
+  .floor {height:83px}
+  .floor.roof {height:58px}
+  #piles,#inspect {order:2}
+  #banner {padding:4px 8px;font-size:12px}
+  #banner h1 {font-size:15px}
+  #seats {flex-wrap:nowrap;overflow:auto;padding:5px;scrollbar-width:thin}
+  .seat {display:grid;grid-template-columns:34px 1fr;align-items:center;flex:1 0 112px;font-size:12px}
+  .seat img {width:32px;height:42px;grid-row:1 / span 4}
+  #hand-row .card {font-size:12px}
+  .bar button {font-size:13px;padding:5px 10px}
+}

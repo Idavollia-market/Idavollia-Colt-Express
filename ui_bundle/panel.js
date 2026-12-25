@@ -646,17 +646,24 @@ function renderHand() {
   title.textContent = `手牌 · 牌库 ${mine.deck_count ?? 0} · 弃牌 ${mine.discard_count ?? 0}`
   const row = document.createElement('div')
   row.id = 'hand-row'
-  const ghost = state.ghost_can_hide && hasAction('play_hidden')
-  cards.forEach((card, index) => {
-    const cardId = mine.hand[index]?.card_id || card.pick?.value
-    const playable = Boolean(card.pick) && hasAction('play_card')
+  // 牌桌以实例编号绑定手牌，是否能出牌由当前席位获准的牌号决定。
+  function allowedCards(type) {
+    const action = canSubmit() && view.allowed_actions.find(a => a.action_type === type)
+    return new Set(action?.payload_schema?.properties?.card_id?.enum || [])
+  }
+  const visibleCards = allowedCards('play_card')
+  const hiddenCards = allowedCards('play_hidden')
+  cards.forEach(card => {
+    const cardId = card.instance_id
+    const playable = visibleCards.has(cardId)
+    const ghost = state.ghost_can_hide && hiddenCards.has(cardId)
     row.append(cardButton(card.asset_id || 'back', card.alt || '手牌', card.detail, playable ? () => {
       if (ghost) {
         renderGhostDrops(cardId)
         return
       }
       prepare('play_card', { card_id: cardId })
-    } : null, playable || (ghost && card.pick)))
+    } : null, playable))
   })
   handEl.append(title, row)
 }

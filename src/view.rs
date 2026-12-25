@@ -30,7 +30,7 @@ impl Board {
         }
         let mut ui = vec![layout(
             column([
-                item(StageComponent::SandboxPanel).height(auto()),
+                item(StageComponent::SandboxPanel).height(vh(78)),
                 item(self.build_table(&viewer, mine, god)).height(auto()),
             ])
             .gap(GapToken::Md),
